@@ -1,5 +1,5 @@
 import { processImpactContent } from "./impact.js";
-import { distributionMovies } from "./movies.js";
+import { distributionMovies, productionMovies } from "./movies.js";
 
 export const homeContent = {
   processImpact: processImpactContent,
@@ -87,13 +87,10 @@ export const homeContent = {
       },
     ],
   },
-  productions: [
-    { title: "HanuMan", year: "2024", language: "Telugu · Pan-India", status: "Released", position: "0%", poster: "/images/posters/hanuman.webp", posterFocalPoint: "center center" },
-    { title: "Sambarala Yeti Gattu", year: "TBA", language: "Multilingual", status: "Post Production", position: "20%", poster: "/images/posters/syg.webp", posterFocalPoint: "center center" },
-    { title: "Billa Ranga Baasha", year: "TBA", language: "Multilingual", status: "In Production", position: "40%", poster: "/images/posters/brb-optimized.webp", posterFocalPoint: "center center" },
-    { title: "Darling", year: "TBA", language: "Telugu", status: "Released", position: "60%", poster: "/images/posters/darling.webp", posterFocalPoint: "center center" },
-    { title: "House Arrest", year: "TBA", language: "Telugu", status: "Released", position: "80%", poster: "/images/posters/house-arrest.webp", posterFocalPoint: "center center" },
-    { title: "BFH", year: "TBA", language: "Telugu", status: "Released", position: "100%", poster: "/images/posters/bfh.webp", posterFocalPoint: "center center" },
-  ],
+  productions: productionMovies.filter(movie => movie.featured).map(movie => ({
+    ...movie,
+    language: [movie.language, movie.territory === "Pan India" ? "Pan-India" : null, movie.releaseFormat].filter(Boolean).join(" · "),
+    position: movie.posterPosition,
+  })),
   distribution: distributionMovies,
 };

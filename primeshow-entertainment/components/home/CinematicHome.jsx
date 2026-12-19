@@ -86,14 +86,16 @@ function MovieCard({ movie }) {
     "--poster-size": "cover",
     "--poster-position": movie.posterFocalPoint || "center center",
   } : { "--poster-x": movie.position };
+  const Card = movie.hasDetailPage === false ? "article" : Link;
+  const cardProps = movie.hasDetailPage === false ? { tabIndex: 0 } : { href: `/movies/${movie.slug}` };
   return (
-    <article className="movie-card" tabIndex="0">
+    <Card className="movie-card" {...cardProps}>
       <div className="movie-art" style={posterStyle}>
         <span className={`status ${movie.status === "Released" ? "released" : ""}`}>{movie.status}</span>
-        <div className="movie-overlay"><Play size={18} fill="currentColor" /><span>Discover film</span></div>
+        {movie.hasDetailPage !== false && <div className="movie-overlay"><Play size={18} fill="currentColor" /><span>Discover film</span></div>}
       </div>
-      <div className="movie-meta"><h3>{movie.title}</h3><p>{movie.year} <span /> {movie.language}</p></div>
-    </article>
+      <div className="movie-meta"><h3>{movie.title}</h3><p>{movie.year && <>{movie.year} <span /> </>}{movie.language}</p></div>
+    </Card>
   );
 }
 
@@ -102,13 +104,32 @@ function MovieRail({ movies }) {
   const dragging = useRef(false);
   const startX = useRef(0);
   const startScroll = useRef(0);
-  const down = (event) => {
-    dragging.current = true; startX.current = event.clientX; startScroll.current = rail.current.scrollLeft;
-    rail.current.setPointerCapture?.(event.pointerId); rail.current.classList.add("is-dragging");
+  const pointerDown = useRef(false);
+  const down = event => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    pointerDown.current = true;
+    dragging.current = false;
+    startX.current = event.clientX;
+    startScroll.current = rail.current.scrollLeft;
   };
-  const move = (event) => { if (dragging.current) rail.current.scrollLeft = startScroll.current - (event.clientX - startX.current); };
-  const up = () => { dragging.current = false; rail.current?.classList.remove("is-dragging"); };
-  return <div ref={rail} className="movie-rail" aria-label="Featured productions" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{movies.map((movie) => <MovieCard key={movie.title} movie={movie} />)}</div>;
+  const move = event => {
+    if (!pointerDown.current) return;
+    if (!(event.buttons & 1)) { up(); return; }
+    const delta = event.clientX - startX.current;
+    if (!dragging.current && Math.abs(delta) < 8) return;
+    if (!dragging.current) {
+      dragging.current = true;
+      rail.current.setPointerCapture?.(event.pointerId);
+      rail.current.classList.add("is-dragging");
+    }
+    rail.current.scrollLeft = startScroll.current - delta;
+  };
+  const up = () => {
+    pointerDown.current = false;
+    dragging.current = false;
+    rail.current?.classList.remove("is-dragging");
+  };
+  return <div ref={rail} className="movie-rail" aria-label="Featured productions" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onDragStart={event => event.preventDefault()}>{movies.map((movie) => <MovieCard key={movie.title} movie={movie} />)}</div>;
 }
 
 function HomeAboutCarousel({ content }) {

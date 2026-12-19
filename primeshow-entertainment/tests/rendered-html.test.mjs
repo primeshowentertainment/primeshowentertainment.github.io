@@ -39,7 +39,7 @@ test("renders every public route without server errors", async () => {
   const routes = [
     "/", "/about", "/services", "/services/production", "/services/distribution",
     "/services/exhibition", "/prime-hub", "/prime-hub/articles/building-the-world-of-hanuman",
-    "/prime-hub/quizzes/hanuman-ultimate-fan", "/movies/hanuman", "/contact",
+    "/prime-hub/quizzes/hanuman-ultimate-fan", "/movies/hanuman", "/movies/hanuman-ii", "/movies/srimathi", "/contact",
   ];
   for (const route of routes) {
     const response = await worker.fetch(new Request(`http://localhost${route}`, { headers: { accept: "text/html" } }), { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } }, { waitUntil() {}, passThroughOnException() {} });

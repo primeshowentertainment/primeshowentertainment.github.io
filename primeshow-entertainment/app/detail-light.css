@@ -112,3 +112,59 @@ html[data-theme="light"] .article-detail .article-hero,
 html[data-theme="light"] .article-detail .article-hero :is(h1,p,.back-link,.article-byline span){
   color:#f8f2e9!important;
 }
+
+/* Portrait-only key art: show the complete supplied poster alongside film details. */
+.movie-detail .movie-detail-poster-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 60px);
+  background: radial-gradient(ellipse at 80% 35%, #2e251c 0%, #050403 65%);
+  height: auto !important;
+  min-height: 86vh !important;
+  max-height: none !important;
+  padding: calc(var(--header-h, 80px) + 40px) max(6vw, 24px) 58px;
+}
+.movie-detail-poster-hero .movie-detail-poster {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  width: min(100%, 460px, 51vh);
+  aspect-ratio: 3 / 4;
+  justify-self: center;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 18px 60px #0008;
+}
+.movie-detail-poster-hero .movie-detail-poster img { object-fit: contain; }
+.movie-detail-poster-hero .movie-detail-copy {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  justify-content: center !important;
+}
+.movie-detail-poster-hero .movie-detail-copy h1 {
+  max-width: 100%;
+  font-size: clamp(3.2rem, 5.8vw, 6.6rem) !important;
+  line-height: .96 !important;
+  overflow-wrap: anywhere;
+}
+.movie-detail-poster-hero .movie-detail-copy > p { line-height: 1.6; }
+@media (max-width: 760px) {
+  .movie-detail .movie-detail-poster-hero {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    min-height: auto !important;
+    padding: calc(var(--header-h, 72px) + 30px) 24px 42px;
+  }
+  .movie-detail-poster-hero .movie-detail-poster {
+    grid-column: 1;
+    grid-row: 2;
+    width: min(100%, 360px);
+  }
+  .movie-detail-poster-hero .movie-detail-copy { grid-column: 1; grid-row: 1; }
+  .movie-detail-poster-hero .movie-detail-copy h1 { font-size: clamp(2.9rem, 10vw, 4.6rem) !important; }
+  .movie-detail-poster-hero .movie-detail-copy .back-link { margin-bottom: 24px; }
+}
