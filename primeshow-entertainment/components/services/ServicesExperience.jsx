@@ -1,5 +1,7 @@
 "use client";
 
+import { matchesProduction } from "@/content/movies";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -48,7 +50,7 @@ function Poster({ movie, compact = false }) {
     "--poster-size": "cover",
     "--poster-position": movie.posterFocalPoint || "center center",
   } : { "--poster-x": movie.posterPosition };
-  const cardContent = <><div className="catalog-art" style={posterStyle}><span className={`status ${movie.status === "Released" ? "released" : ""}`}>{movie.status}</span>{movie.hasDetailPage !== false && <div className="catalog-hover"><ArrowRight /><p>{movie.synopsis}</p><small>View film</small></div>}</div><div className="catalog-meta"><h3>{movie.title}</h3><p>{movie.year} <span /> {movie.language}</p><small>{movie.genre}</small></div></>;
+  const cardContent = <><div className="catalog-art" style={posterStyle}><span className={`status ${movie.status === "Released" ? "released" : ""}`}>{movie.status}</span>{movie.hasDetailPage !== false && <div className="catalog-hover"><ArrowRight /><p>{movie.synopsis}</p><small>View film</small></div>}</div><div className="catalog-meta"><h3>{movie.title}</h3><p>{movie.year && <>{movie.year} <span /> </>}{movie.language}</p><small>{movie.releaseFormat === "OTT" ? "OTT Film" : movie.territory === "Pan India" ? "Pan-India Film" : movie.genre}</small></div></>;
   return movie.hasDetailPage === false
     ? <article className={`catalog-card ${compact ? "compact" : ""}`}>{cardContent}</article>
     : <Link className={`catalog-card ${compact ? "compact" : ""}`} href={`/movies/${movie.slug}`}>{cardContent}</Link>;
@@ -59,17 +61,28 @@ function ProductionRail({ movies }) {
   const dragging = useRef(false);
   const startX = useRef(0);
   const startScroll = useRef(0);
+  const pointerDown = useRef(false);
   const down = event => {
-    dragging.current = true;
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    pointerDown.current = true;
+    dragging.current = false;
     startX.current = event.clientX;
     startScroll.current = rail.current.scrollLeft;
-    rail.current.setPointerCapture?.(event.pointerId);
-    rail.current.classList.add("is-dragging");
   };
   const move = event => {
-    if (dragging.current) rail.current.scrollLeft = startScroll.current - (event.clientX - startX.current);
+    if (!pointerDown.current) return;
+    if (!(event.buttons & 1)) { up(); return; }
+    const delta = event.clientX - startX.current;
+    if (!dragging.current && Math.abs(delta) < 8) return;
+    if (!dragging.current) {
+      dragging.current = true;
+      rail.current.setPointerCapture?.(event.pointerId);
+      rail.current.classList.add("is-dragging");
+    }
+    rail.current.scrollLeft = startScroll.current - delta;
   };
   const up = () => {
+    pointerDown.current = false;
     dragging.current = false;
     rail.current?.classList.remove("is-dragging");
   };
@@ -88,24 +101,14 @@ function ProductionRail({ movies }) {
     element.addEventListener("wheel", wheel, { passive: false });
     return () => element.removeEventListener("wheel", wheel);
   }, []);
-  return <div ref={rail} className="movie-rail production-rail" aria-label="PrimeShow production slate" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{movies.map(movie => <Poster movie={movie} key={movie.slug} />)}</div>;
+  return <div ref={rail} className="movie-rail production-rail" aria-label="PrimeShow production slate" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onDragStart={event => event.preventDefault()}>{movies.map(movie => <Poster movie={movie} key={movie.slug} />)}</div>;
 }
 
 function ProductionShowcase({ movies }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All");
-  const filters = ["All", "Movies", "Web Series", "Released", "Upcoming"];
-  const filtered = useMemo(() => movies.filter(movie => {
-    const searchText = [movie.title, movie.genre, movie.language, movie.status].filter(Boolean).join(" ").toLowerCase();
-    const matchesSearch = searchText.includes(query.trim().toLowerCase());
-    const format = movie.format || "Movie";
-    const matchesFilter = filter === "All"
-      || (filter === "Movies" && format === "Movie")
-      || (filter === "Web Series" && format === "Web Series")
-      || (filter === "Released" && movie.status === "Released")
-      || (filter === "Upcoming" && movie.status !== "Released");
-    return matchesSearch && matchesFilter;
-  }), [movies, query, filter]);
+  const filters = ["All", "Movies", "Web Series", "OTT", "Pan India", "Released", "Upcoming"];
+  const filtered = useMemo(() => movies.filter(movie => matchesProduction(movie, query, filter)), [movies, query, filter]);
   const trailers = movies.filter(movie => movie.trailer);
   return <><section className="section catalog-feature"><div className="container"><div className="section-head" data-service-reveal><div><div className="eyebrow">PrimeShow slate</div><h2>Featured <em>productions.</em></h2></div><p>Original stories developed for cultural impact and cinematic scale.</p></div><div className="catalog-tools production-tools"><label className="catalog-search"><Search /><span className="sr-only">Search productions</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search productions" /></label><div className="filter-chips" aria-label="Filter productions">{filters.map(item => <button type="button" key={item} className={filter === item ? "active" : ""} onClick={() => setFilter(item)} aria-pressed={filter === item}>{item}</button>)}</div></div><p className="production-result-count" aria-live="polite">{filtered.length} {filtered.length === 1 ? "title" : "titles"}</p></div>{filtered.length ? <ProductionRail movies={filtered} /> : <div className="container"><p className="empty-catalog">No productions match this search or filter.</p></div>}</section><section className="section trailer-section"><div className="container"><div className="section-head" data-service-reveal><div><div className="eyebrow">Watch the craft</div><h2>Trailers &amp; <em>teasers.</em></h2></div><p>Official videos open on YouTube. Nothing autoplays here.</p></div><div className="trailer-grid">{trailers.map(movie => <a className={`trailer-card trailer-${movie.slug}`} key={movie.slug} href={movie.trailer.url} target="_blank" rel="noreferrer"><div className="trailer-art" style={movie.poster ? { "--poster-image": `url("${movie.poster}")`, "--poster-size": "cover", "--poster-position": movie.posterFocalPoint || "center center" } : { "--poster-x": movie.posterPosition }}><span className="trailer-play"><Play fill="currentColor" /></span></div><div><h3>{movie.trailer.title}</h3><p>{movie.language} · {movie.trailer.duration}</p></div></a>)}</div></div></section></>;
 }

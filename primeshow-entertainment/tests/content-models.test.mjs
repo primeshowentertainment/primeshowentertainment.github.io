@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getContentRepository } from "../lib/content/index.js";
 import { validateRepository } from "../lib/content/validate.js";
+import { matchesProduction } from "../content/movies.js";
 import { homeContent } from "../content/home.js";
 import { quizzes, upcomingProjects } from "../content/hub.js";
 import fs from "node:fs";
@@ -105,13 +106,13 @@ test("Production uses full SYG and BRB names and disables the Darling, House Arr
   assert.match(pageSource, /movie\.hasDetailPage === false/);
 });
 
-test("Only HanuMan, SYG, and BRB have movie detail pages", () => {
+test("Only the approved films have movie detail pages", () => {
   const repository = getContentRepository();
   const enabledSlugs = repository.getMovies()
     .filter((movie) => movie.hasDetailPage !== false)
     .map((movie) => movie.slug)
     .sort();
-  assert.deepEqual(enabledSlugs, ["brb", "hanuman", "syg"]);
+  assert.deepEqual(enabledSlugs, ["brb", "hanuman", "hanuman-ii", "srimathi", "syg"]);
   const sitemapSource = fs.readFileSync(new URL("../app/sitemap.js", import.meta.url), "utf8");
   assert.match(sitemapSource, /movie\.hasDetailPage!==false/);
 });
@@ -220,4 +221,31 @@ test("Every public asset is referenced by the website source", () => {
     .map((file) => `/${path.relative(publicRoot, file).split(path.sep).join("/")}`)
     .filter((assetPath) => !source.includes(assetPath));
   assert.deepEqual(unusedAssets, []);
+});
+
+test("Srimathi and Hanuman II are correctly classified across the production slate", () => {
+  const repo = getContentRepository();
+  const srimathi = repo.getMovie("srimathi");
+  const hanumanII = repo.getMovie("hanuman-ii");
+  assert.equal(repo.getMovie("hanuman").status, "Released");
+  assert.equal(srimathi.status, "Released");
+  assert.equal(srimathi.releaseFormat, "OTT");
+  assert.equal(srimathi.year, null);
+  assert.equal(hanumanII.status, "Pre-Production");
+  assert.equal(hanumanII.territory, "Pan India");
+  assert.ok(matchesProduction(srimathi, "Srimathi", "Released"));
+  assert.ok(matchesProduction(srimathi, "", "OTT"));
+  assert.ok(matchesProduction(srimathi, "", "Movies"));
+  assert.ok(!matchesProduction(srimathi, "", "Upcoming"));
+  assert.ok(matchesProduction(hanumanII, "Rise of Vanaras", "Upcoming"));
+  assert.ok(matchesProduction(hanumanII, "", "Pan India"));
+  assert.ok(!matchesProduction(hanumanII, "", "Released"));
+  assert.ok(upcomingProjects.some(movie => movie.slug === "hanuman-ii"));
+  assert.ok(!upcomingProjects.some(movie => movie.slug === "srimathi"));
+  for (const movie of [srimathi, hanumanII]) {
+    assert.ok(homeContent.productions.some(entry => entry.slug === movie.slug && entry.poster === movie.poster));
+    assert.ok(movie.posterHero);
+    assert.equal(movie.trailer, null);
+    assert.equal(fs.statSync(path.join(projectRoot, "public", movie.poster)).size > 0, true);
+  }
 });

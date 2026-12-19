@@ -49,6 +49,61 @@ export const movies = [
     featured: true,
   },
   {
+    slug: "hanuman-ii",
+    title: "Hanuman II – The Rise of Vanaras",
+    seoTitle: "Hanuman II – The Rise of Vanaras — Official Movie",
+    seoDescription: "Hanuman II – The Rise of Vanaras, a Pan-India film starring Panja Vaisshnav Tej and directed by VI Anand, is in pre-production.",
+    year: "TBA",
+    releaseDate: null,
+    language: "Multilingual",
+    languages: ["Telugu", "Hindi", "Tamil", "Kannada", "Malayalam"],
+    genre: "Feature Film",
+    format: "Movie",
+    duration: null,
+    status: "Pre-Production",
+    division: ["production"],
+    territory: "Pan India",
+    poster: "/images/posters/hanuman-ii.webp",
+    posterFocalPoint: "center center",
+    heroImage: "/images/posters/hanuman-ii.webp",
+    heroFocalPoint: "center center",
+    posterHero: true,
+    gallery: [],
+    synopsis: "A Pan-India film starring Panja Vaisshnav Tej and directed by VI Anand. The project is currently in pre-production.",
+    trailer: null,
+    cast: ["Panja Vaisshnav Tej"],
+    crew: ["VI Anand — Director", "K. Niranjan Reddy — Producer", "Chaitanya Reddy — Producer"],
+    awards: [], facts: [], featured: true,
+  },
+  {
+    slug: "srimathi",
+    title: "Srimathi",
+    seoTitle: "Srimathi — Official Movie",
+    seoDescription: "Srimathi is a released OTT film starring Nivetha Thomas, directed by Vishvak Khanderad.",
+    year: null,
+    releaseDate: null,
+    language: "Telugu",
+    languages: ["Telugu"],
+    genre: "Feature Film",
+    format: "Movie",
+    releaseFormat: "OTT",
+    duration: null,
+    status: "Released",
+    division: ["production"],
+    territory: null,
+    poster: "/images/posters/srimathi.webp",
+    posterFocalPoint: "center center",
+    heroImage: "/images/posters/srimathi.webp",
+    heroFocalPoint: "center center",
+    posterHero: true,
+    gallery: [],
+    synopsis: "Srimathi is a released OTT film starring Nivetha Thomas and directed by Vishvak Khanderad.",
+    trailer: null,
+    cast: ["Nivetha Thomas"],
+    crew: ["Vishvak Khanderad — Director", "K. Niranjan Reddy — Producer", "Chaitanya Reddy — Producer"],
+    awards: [], facts: [], featured: true,
+  },
+  {
     slug: "syg",
     title: "Sambarala Yeti Gattu",
     seoTitle: "Sambarala Yeti Gattu (SYG) — Official Movie",
@@ -230,3 +285,16 @@ seoDescription: "Official PrimeShow Entertainment page for Billa Ranga Baasha (B
 export const getMovieBySlug = (slug) => movies.find((movie) => movie.slug === slug);
 export const productionMovies = movies.filter((movie) => movie.division.includes("production"));
 export const distributionMovies = movies.filter((movie) => movie.division.includes("distribution"));
+
+export function matchesProduction(movie, query, filter) {
+  const searchText = [movie.title, movie.genre, movie.language, movie.status, movie.territory, movie.releaseFormat].filter(Boolean).join(" ").toLowerCase();
+  const format = movie.format || "Movie";
+  const matchesFilter = filter === "All"
+    || (filter === "Movies" && format === "Movie")
+    || (filter === "Web Series" && format === "Web Series")
+    || (filter === "OTT" && movie.releaseFormat === "OTT")
+    || (filter === "Pan India" && movie.territory === "Pan India")
+    || (filter === "Released" && movie.status === "Released")
+    || (filter === "Upcoming" && movie.status !== "Released");
+  return searchText.includes(query.trim().toLowerCase()) && matchesFilter;
+}
