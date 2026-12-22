@@ -47,5 +47,10 @@ test("renders every public route without server errors", async () => {
     const html = await response.text();
     assert.match(html, /<main\b/i, route);
     assert.doesNotMatch(html, /Application error|Internal Server Error/i, route);
+    if (route === "/" || route === "/contact") {
+      const collaborateUrl = "https://script.google.com/macros/s/AKfycbxGYNv9LqcBffAFVGYINBUrF_KaTYBKoG9mo4Q63d8hyUuXx7ptkaCzsi4RR6JOyV4J/exec";
+      const portalLinks = Array.from(html.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>/gi)).filter((match) => match[1] === collaborateUrl);
+      assert.equal(portalLinks.length, 2, `Desktop and mobile Collaborate links on ${route}`);
+    }
   }
 });

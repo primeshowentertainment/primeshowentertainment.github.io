@@ -21,6 +21,7 @@ export const siteConfig = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "",
   whatsapp: "+917842985404",
+  collaborateUrl: "https://script.google.com/macros/s/AKfycbxGYNv9LqcBffAFVGYINBUrF_KaTYBKoG9mo4Q63d8hyUuXx7ptkaCzsi4RR6JOyV4J/exec",
   social: {
     instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/primeshowentertainment/",
     facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/primeshowofficial/",
