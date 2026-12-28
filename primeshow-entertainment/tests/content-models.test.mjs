@@ -112,7 +112,7 @@ test("Only the approved films have movie detail pages", () => {
     .filter((movie) => movie.hasDetailPage !== false)
     .map((movie) => movie.slug)
     .sort();
-  assert.deepEqual(enabledSlugs, ["brb", "hanuman", "hanuman-ii", "srimathi", "syg"]);
+  assert.deepEqual(enabledSlugs, ["404", "brb", "hanuman", "hanuman-ii", "rustum", "srimathi", "syg"]);
   const sitemapSource = fs.readFileSync(new URL("../app/sitemap.js", import.meta.url), "utf8");
   assert.match(sitemapSource, /movie\.hasDetailPage!==false/);
 });
@@ -247,5 +247,39 @@ test("Srimathi and Hanuman II are correctly classified across the production sla
     assert.ok(movie.posterHero);
     assert.equal(movie.trailer, null);
     assert.equal(fs.statSync(path.join(projectRoot, "public", movie.poster)).size > 0, true);
+  }
+});
+
+test("#404 and Rustum appear as upcoming Telugu films with official posters and credits", () => {
+  const repo = getContentRepository();
+  const entries = [
+    ["404", "#404", ["Dr. Rajasekkar", "Akhil Raj Uddemari"], "Ash K Pasha"],
+    ["rustum", "Rustum", ["Nikhil"], "Kanishka Gandham"],
+  ];
+  for (const [slug, title, cast, director] of entries) {
+    const movie = repo.getMovie(slug);
+    assert.equal(movie.title, title);
+    assert.equal(movie.status, "Pre-Production");
+    assert.deepEqual(movie.languages, ["Telugu"]);
+    assert.equal(movie.language, "Telugu");
+    assert.equal(movie.releaseDate, null);
+    assert.equal(movie.poster, `/images/posters/${slug}.webp`);
+    assert.equal(movie.heroImage, movie.poster);
+    assert.equal(movie.posterHero, true);
+    assert.equal(movie.hasDetailPage !== false, true);
+    assert.deepEqual(movie.cast, cast);
+    assert.deepEqual(movie.crew, [`${director} — Writer & Director`, "K. Niranjan Reddy — Producer", "Chaitanya Reddy — Producer"]);
+    assert.equal(movie.trailer, null);
+    assert.ok(matchesProduction(movie, slug, "Upcoming"));
+    assert.ok(matchesProduction(movie, "", "Movies"));
+    assert.ok(!matchesProduction(movie, "", "Released"));
+    assert.ok(!matchesProduction(movie, "", "Pan India"));
+    assert.ok(!matchesProduction(movie, "", "OTT"));
+    assert.ok(homeContent.productions.some(entry => entry.slug === slug && entry.poster === movie.poster));
+    assert.ok(upcomingProjects.some(entry => entry.slug === slug && entry.poster === movie.poster));
+    const asset = fs.readFileSync(path.join(projectRoot, "public", movie.poster));
+    assert.ok(asset.length > 0 && asset.length < 500_000);
+    assert.equal(asset.subarray(0, 4).toString(), "RIFF");
+    assert.equal(asset.subarray(8, 12).toString(), "WEBP");
   }
 });
