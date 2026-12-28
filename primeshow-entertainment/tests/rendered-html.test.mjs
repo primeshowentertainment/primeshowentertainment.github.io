@@ -39,7 +39,7 @@ test("renders every public route without server errors", async () => {
   const routes = [
     "/", "/about", "/services", "/services/production", "/services/distribution",
     "/services/exhibition", "/prime-hub", "/prime-hub/articles/building-the-world-of-hanuman",
-    "/prime-hub/quizzes/hanuman-ultimate-fan", "/movies/hanuman", "/movies/hanuman-ii", "/movies/srimathi", "/contact",
+    "/prime-hub/quizzes/hanuman-ultimate-fan", "/movies/hanuman", "/movies/hanuman-ii", "/movies/srimathi", "/movies/404", "/movies/rustum", "/contact",
   ];
   for (const route of routes) {
     const response = await worker.fetch(new Request(`http://localhost${route}`, { headers: { accept: "text/html" } }), { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } }, { waitUntil() {}, passThroughOnException() {} });
@@ -47,6 +47,18 @@ test("renders every public route without server errors", async () => {
     const html = await response.text();
     assert.match(html, /<main\b/i, route);
     assert.doesNotMatch(html, /Application error|Internal Server Error/i, route);
+    if (route === "/" || route === "/services/production") {
+      assert.match(html, /\/movies\/404/, route);
+      assert.match(html, /\/movies\/rustum/, route);
+    }
+    if (route === "/movies/404") {
+      assert.match(html, /Ash K Pasha/, route);
+      assert.match(html, /Akhil Raj Uddemari/, route);
+    }
+    if (route === "/movies/rustum") {
+      assert.match(html, /Kanishka Gandham/, route);
+      assert.match(html, /Nikhil/, route);
+    }
     if (route === "/" || route === "/contact") {
       const collaborateUrl = "https://script.google.com/macros/s/AKfycbxGYNv9LqcBffAFVGYINBUrF_KaTYBKoG9mo4Q63d8hyUuXx7ptkaCzsi4RR6JOyV4J/exec";
       const portalLinks = Array.from(html.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>/gi)).filter((match) => match[1] === collaborateUrl);
