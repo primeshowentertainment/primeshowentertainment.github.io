@@ -47,6 +47,9 @@ test("renders every public route without server errors", async () => {
     const html = await response.text();
     assert.match(html, /<main\b/i, route);
     assert.doesNotMatch(html, /Application error|Internal Server Error/i, route);
+    const brandImages = Array.from(html.matchAll(/<img\b[^>]*\bsrc="\/images\/primeshow-logo-white\.webp"[^>]*>/gi));
+    assert.ok(brandImages.length >= 1, `Correct shared brand on ${route}`);
+    if (route === "/") assert.ok(brandImages.length >= 2, "Header and footer both use the new brand");
     if (route === "/" || route === "/services/production") {
       assert.match(html, /\/movies\/404/, route);
       assert.match(html, /\/movies\/rustum/, route);

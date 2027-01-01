@@ -24,7 +24,7 @@ export const metadata = {
   },
   twitter:{card:"summary_large_image",title:"PrimeShow Entertainment",description:"Indian storytelling. Global cinematic scale.",images:[absoluteUrl(siteConfig.defaultImage)]},
   robots: { index: true, follow: true },
-  applicationName:siteConfig.name,authors:[{name:siteConfig.name}],creator:siteConfig.name,publisher:siteConfig.name,category:"Entertainment",icons:{icon:[{url:"/favicon-v3.png",type:"image/png",sizes:"64x64"}],shortcut:"/favicon-v3.png",apple:"/favicon-v3.png"},verification:{google:process.env.GOOGLE_SITE_VERIFICATION||undefined},
+  applicationName:siteConfig.name,authors:[{name:siteConfig.name}],creator:siteConfig.name,publisher:siteConfig.name,category:"Entertainment",icons:{icon:[{url:"/favicon-v4.png",type:"image/png",sizes:"64x64"}],shortcut:"/favicon-v4.png",apple:"/favicon-v4.png"},verification:{google:process.env.GOOGLE_SITE_VERIFICATION||undefined},
   other: { "codex-preview": "development" },
 };
 
@@ -48,8 +48,8 @@ const organizationSchema = {
 
   logo: {
     "@type": "ImageObject",
-    url: absoluteUrl("/images/primeshow-logo.png"),
-    contentUrl: absoluteUrl("/images/primeshow-logo.png"),
+    url: absoluteUrl("/images/primeshow-logo-black.png"),
+    contentUrl: absoluteUrl("/images/primeshow-logo-black.png"),
     caption: siteConfig.name
   },
 
