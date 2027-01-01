@@ -165,10 +165,40 @@ test("All standalone detail routes include the sticky main header", () => {
   assert.match(contactSource, /SiteHeader/);
 });
 
-test("Sticky main header remains transparent and the logo is offset left and down", () => {
+test("Sticky navigation retains its styling and the new wordmark is not displaced", () => {
   const styles = fs.readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(styles, /\.site-header\.is-scrolled\{[\s\S]*?background:transparent!important/);
-  assert.match(styles, /\.site-header \.brand-logo\{[\s\S]*?translate\(-18px,6px\)/);
+  assert.match(styles, /\.brand-logo\s*\{[^}]*object-fit:contain;[^}]*transform:none;/);
+  assert.doesNotMatch(styles, /\.site-header \.brand-logo\s*\{[^}]*transform:/);
+});
+
+test("Shared brand uses the white logo on dark surfaces and preserves the black variant for light surfaces", () => {
+  const brandSource = fs.readFileSync(new URL("../components/layout/Brand.jsx", import.meta.url), "utf8");
+  const theme = fs.readFileSync(new URL("../app/theme.css", import.meta.url), "utf8");
+  const layoutSource = fs.readFileSync(new URL("../app/layout.js", import.meta.url), "utf8");
+  const manifestSource = fs.readFileSync(new URL("../app/manifest.js", import.meta.url), "utf8");
+  assert.match(brandSource, /surface = "dark"/);
+  assert.match(brandSource, /surface === "light" \? "\/images\/primeshow-logo-black\.png" : "\/images\/primeshow-logo-white\.webp"/);
+  assert.match(theme, /html\[data-theme="light"\] \.site-header\{background:rgba\(5,4,3,/);
+  assert.match(theme, /html\[data-theme="light"\] footer\{background:#050403/);
+  assert.match(layoutSource, /logo:.*[\s\S]*?\/images\/primeshow-logo-black\.png/);
+  assert.match(layoutSource, /\/favicon-v4\.png/);
+  assert.match(manifestSource, /\/favicon-v4\.png/);
+
+  const white = fs.readFileSync(path.join(projectRoot, "public/images/primeshow-logo-white.webp"));
+  assert.equal(white.subarray(0, 4).toString(), "RIFF");
+  assert.equal(white.subarray(8, 12).toString(), "WEBP");
+  assert.ok(white.length < 100_000);
+  for (const [file, width, height] of [
+    ["public/images/primeshow-logo-black.png", 900, 162],
+    ["public/favicon-v4.png", 64, 64],
+  ]) {
+    const png = fs.readFileSync(path.join(projectRoot, file));
+    assert.equal(png.subarray(1, 4).toString(), "PNG");
+    assert.equal(png.readUInt32BE(16), width);
+    assert.equal(png.readUInt32BE(20), height);
+    assert.equal(png[25], 6, "RGBA transparency");
+  }
 });
 
 test("Primary hero and BRB artwork use lightweight WebP assets", () => {
